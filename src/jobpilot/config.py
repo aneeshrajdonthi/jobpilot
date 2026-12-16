@@ -45,11 +45,9 @@ class Settings(BaseSettings):
     # HTTP ingestion
     ingest_timeout_sec: float = Field(default=15.0, gt=0.0, alias="JOBPILOT_INGEST_TIMEOUT_SEC")
 
-    # Database
-    database_url: str = Field(
-        default="sqlite:///./data/jobpilot.db",
-        alias="JOBPILOT_DATABASE_URL",
-    )
+    # Database & API
+    database_url: str | None = Field(default=None, alias="JOBPILOT_DATABASE_URL")
+    api_url: str = Field(default="http://127.0.0.1:8000", alias="JOBPILOT_API_URL")
 
     # Optional cloud routing
     cloud_enabled: bool = Field(default=False, alias="JOBPILOT_CLOUD_ENABLED")
@@ -92,6 +90,13 @@ class Settings(BaseSettings):
         default=True,
         alias="JOBPILOT_ROUTER_ESCALATE_ON_GUARD_FAILURE",
     )
+
+    @property
+    def resolved_database_url(self) -> str:
+        """Return explicit database URL or default to ``$JOBPILOT_DATA_DIR/jobpilot.db``."""
+        if self.database_url and self.database_url.strip():
+            return self.database_url.strip()
+        return f"sqlite:///{(self.data_dir / 'jobpilot.db').as_posix()}"
 
 
 @lru_cache(maxsize=1)
