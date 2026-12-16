@@ -1,0 +1,1 @@
+{"id": "jd-006", "target_role": "sde_1", "source": "company_careers", "jd_text": "Paste full job description text here (minimum 20 characters)...", "expected_fit": 75.0, "expected_skills": ["Python", "Java", "PostgreSQL", "Docker"], "expected_project_chunks": ["LedgerFlow", "Northwind Systems"], "notes": "Optional notes about why you assigned this expected_fit."}
