@@ -96,9 +96,7 @@ class LLMClient(ABC):
         from the successful call. Raises ``StructuredOutputError`` if both attempts fail.
         """
         schema_json = json.dumps(response_model.model_json_schema(), indent=2)
-        structured_system = (
-            f"{system_prompt.strip()}\n\n" if system_prompt else ""
-        ) + (
+        structured_system = (f"{system_prompt.strip()}\n\n" if system_prompt else "") + (
             "Respond ONLY with valid JSON conforming to this JSON Schema. "
             "Do not include prose or markdown fences.\n"
             f"JSON Schema:\n{schema_json}"

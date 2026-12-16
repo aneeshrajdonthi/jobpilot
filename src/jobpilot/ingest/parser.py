@@ -35,14 +35,7 @@ def parse_jd(posting: JobPosting, llm: LLMClient) -> ParsedJD:
         text = text[:_MAX_JD_CHARS]
 
     title_hint = f"Page Title Hint: {posting.page_title}\n" if posting.page_title else ""
-    prompt = (
-        f"{title_hint}"
-        f"Source Type: {posting.source_type}\n"
-        "Job Description:\n"
-        "---\n"
-        f"{text}\n"
-        "---"
-    )
+    prompt = f"{title_hint}Source Type: {posting.source_type}\nJob Description:\n---\n{text}\n---"
 
     ctx_mgr = (
         llm.context(stage="parse", input_chars=len(posting.raw_text))

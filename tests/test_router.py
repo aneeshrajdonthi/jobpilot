@@ -185,6 +185,5 @@ def test_router_escalates_on_hallucination_guard_failure() -> None:
     out = generate_tailored_output(jd, fit, chunks, router)
     assert len(out.bullets) == 3
     assert any(
-        d.reason == "hallucination_guard_failure" and d.target == "cloud"
-        for d in router.decisions
+        d.reason == "hallucination_guard_failure" and d.target == "cloud" for d in router.decisions
     )

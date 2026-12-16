@@ -164,8 +164,7 @@ def _render_analyze_tab(api_url: str) -> None:
             timings = task_state.get("step_timings") or {}
             if timings:
                 status_placeholder.caption(
-                    "Completed steps: "
-                    + ", ".join(f"{k}: {v:.0f}ms" for k, v in timings.items())
+                    "Completed steps: " + ", ".join(f"{k}: {v:.0f}ms" for k, v in timings.items())
                 )
 
             if task_state["status"] == "completed":

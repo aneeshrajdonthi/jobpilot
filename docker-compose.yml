@@ -1,0 +1,66 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      # The `ollama` backend uses OLLAMA_HOST directly. The `openjarvis` backend reads
+      # its own config from `jarvis init` (127.0.0.1 = this container), so it is
+      # not the default inside Docker.
+      JOBPILOT_LLM_BACKEND: ${JOBPILOT_LLM_BACKEND:-ollama}
+      OPENJARVIS_HOME: /data/openjarvis
+      JOBPILOT_DEFAULT_MODEL: ${JOBPILOT_DEFAULT_MODEL:-qwen3.5:4b}
+      JOBPILOT_EMBED_MODEL: ${JOBPILOT_EMBED_MODEL:-nomic-embed-text}
+      JARVIS_NUM_CTX: ${JARVIS_NUM_CTX:-4096}
+      JOBPILOT_DATA_DIR: /data/jobpilot_data
+      JOBPILOT_PROFILE_DIR: /app/data/profile
+      JOBPILOT_VECTORSTORE_DIR: /app/data/vectorstore
+      JOBPILOT_CLOUD_ENABLED: ${JOBPILOT_CLOUD_ENABLED:-false}
+      JOBPILOT_CLOUD_PROVIDER: ${JOBPILOT_CLOUD_PROVIDER:-auto}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+      - jobpilot_db:/data/jobpilot_data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      [
+        "streamlit",
+        "run",
+        "ui/streamlit_app.py",
+        "--server.address=0.0.0.0",
+        "--server.port=8501",
+        "--server.headless=true",
+      ]
+    ports:
+      - "8501:8501"
+    environment:
+      JOBPILOT_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  jobpilot_db:

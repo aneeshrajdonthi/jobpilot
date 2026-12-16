@@ -41,16 +41,11 @@ def render_markdown_table(report_data: dict[str, Any]) -> str:
             reason = row.get("skip_reason", "No API key")
             skipped_notes.append(f"- `{row['config_name']}` skipped: {reason}")
             lines.append(
-                f"| `{row['config_name']}` | — | skipped | — | — | — | "
-                f"— | — | — | — | — | — | — |"
+                f"| `{row['config_name']}` | — | skipped | — | — | — | — | — | — | — | — | — | — |"
             )
             continue
 
-        prf = (
-            f"{row['skill_precision']:.2f} / "
-            f"{row['skill_recall']:.2f} / "
-            f"{row['skill_f1']:.2f}"
-        )
+        prf = f"{row['skill_precision']:.2f} / {row['skill_recall']:.2f} / {row['skill_f1']:.2f}"
         lines.append(
             f"| `{row['config_name']}` | `{row['model']}` | completed | {prf} | "
             f"{row['fit_mae']:.2f} | {row['fit_spearman']:.2f} | "

@@ -331,9 +331,7 @@ def generate_tailored_output(
                 )
 
         if isinstance(llm, LLMRouter) and llm.can_escalate_guard_failure:
-            logger.warning(
-                "Escalating tailoring to cloud after local hallucination-guard failure."
-            )
+            logger.warning("Escalating tailoring to cloud after local hallucination-guard failure.")
             esc_output, esc_resp = llm.generate_structured_cloud_escalation(
                 current_prompt,
                 TailoredOutput,

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from eval import add_jd, dataset, report, run_eval
+from eval import add_jd, dataset, report, run_eval, update_readme
 from jobpilot.config import Settings
 from jobpilot.rag import ProfileRetriever
 from tests.conftest import FakeEmbeddingClient, FakeLLMClient
@@ -206,3 +206,41 @@ def test_run_benchmark_and_generate_report_with_skipped_cloud(
     assert "Skipped Configurations" in md_path.read_text(encoding="utf-8")
     assert (charts_dir / "quality_metrics.png").is_file()
     assert (charts_dir / "latency_throughput.png").is_file()
+
+    # Verify update_readme replaces only content between RESULTS markers
+    results_json = tmp_path / "results.json"
+    results_json.write_text(json.dumps(eval_report.model_dump()), encoding="utf-8")
+    readme_file = tmp_path / "README.md"
+    readme_file.write_text(
+        "# Title\n\n<!-- RESULTS:START -->\nold TBD\n<!-- RESULTS:END -->\n\n## Footer\n",
+        encoding="utf-8",
+    )
+    assert update_readme.main(["--results", str(results_json), "--readme", str(readme_file)]) == 0
+    updated_text = readme_file.read_text(encoding="utf-8")
+    assert "old TBD" not in updated_text
+    assert "`4b_local`" in updated_text
+    assert "JARVIS_NUM_CTX=4096" in updated_text
+    assert "## Footer" in updated_text
+
+
+def test_update_readme_fails_clearly_when_markers_missing(tmp_path: Path) -> None:
+    """update_readme returns non-zero when RESULTS markers are absent."""
+    results_json = tmp_path / "results.json"
+    results_json.write_text('{"num_items": 1, "results": []}', encoding="utf-8")
+    readme_file = tmp_path / "README.md"
+    readme_file.write_text("# No markers here\n", encoding="utf-8")
+
+    assert update_readme.main(["--results", str(results_json), "--readme", str(readme_file)]) == 1
+
+
+def test_update_readme_uses_recorded_ctx_and_flags_small_runs() -> None:
+    """The header must reflect the context actually used and flag preliminary runs."""
+    small = {"num_items": 2, "num_ctx": 2048, "top_k": 7, "results": []}
+    text = update_readme.format_results_section(small)
+    assert "JARVIS_NUM_CTX=2048" in text
+    assert "Preliminary" in text
+
+    full = {"num_items": 40, "num_ctx": 4096, "top_k": 7, "results": []}
+    text = update_readme.format_results_section(full)
+    assert "JARVIS_NUM_CTX=4096" in text
+    assert "Preliminary" not in text

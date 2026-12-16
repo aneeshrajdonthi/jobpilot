@@ -257,8 +257,7 @@ class CloudClient(LLMClient):
             payload["systemInstruction"] = {"parts": [{"text": system_prompt}]}
 
         url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self.model}:generateContent"
+            f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         )
         data, elapsed_ms = self._post_json(
             url,

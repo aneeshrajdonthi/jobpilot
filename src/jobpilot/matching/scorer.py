@@ -173,8 +173,7 @@ def score_fit(
         raise ValueError("At least one retrieved profile chunk is required to score fit.")
 
     retrieved_text = "\n\n".join(
-        f"[{c.chunk_id}] (score={c.score:.3f}, source={c.source})\n{c.content}"
-        for c in chunks
+        f"[{c.chunk_id}] (score={c.score:.3f}, source={c.source})\n{c.content}" for c in chunks
     )
     deterministic_corpus = (
         f"{retrieved_text}\n\n{extra_profile_text}" if extra_profile_text else retrieved_text

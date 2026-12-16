@@ -165,6 +165,7 @@ class EvalRunReport(BaseModel):
     dataset_summary: str
     num_items: int
     top_k: int
+    num_ctx: int | None = None
     results: list[ConfigEvalResult]
 
 
@@ -324,9 +325,7 @@ def evaluate_config(
         )
         try:
             # Pass router directly when evaluating router so stage context is preserved.
-            active_llm: LLMClient = (
-                client if isinstance(client, LLMRouter) else instrumented
-            )
+            active_llm: LLMClient = client if isinstance(client, LLMRouter) else instrumented
             parsed = parse_jd(posting, active_llm)
         except (StructuredOutputError, httpx.HTTPError) as exc:
             logger.warning("[%s] parse_jd failed on %s: %s", config_name, item.id, exc)
@@ -467,6 +466,7 @@ def run_benchmark(
         dataset_summary=summarize_dataset(items),
         num_items=len(items),
         top_k=effective_top_k,
+        num_ctx=settings.jarvis_num_ctx,
         results=results,
     )
 
@@ -534,7 +534,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         top_k=args.top_k,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report.model_dump(), indent=2), encoding="utf-8")
+    args.output.write_text(json.dumps(report.model_dump(), indent=2) + "\n", encoding="utf-8")
     logger.info("Saved evaluation JSON to %s", args.output)
 
     if not args.skip_report:

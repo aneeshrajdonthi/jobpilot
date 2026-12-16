@@ -182,13 +182,9 @@ class LLMRouter(LLMClient):
 
         escalation_reason: str | None = None
         if effective_chars is not None and effective_chars > self.config.max_local_chars:
-            escalation_reason = (
-                f"input_chars({effective_chars})>{self.config.max_local_chars}"
-            )
+            escalation_reason = f"input_chars({effective_chars})>{self.config.max_local_chars}"
         elif ctx.skill_count is not None and ctx.skill_count > self.config.max_local_skills:
-            escalation_reason = (
-                f"skill_count({ctx.skill_count})>{self.config.max_local_skills}"
-            )
+            escalation_reason = f"skill_count({ctx.skill_count})>{self.config.max_local_skills}"
         elif (
             ctx.deterministic_score is not None
             and self.config.ambiguous_fit_low

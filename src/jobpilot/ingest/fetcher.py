@@ -41,10 +41,7 @@ def extract_text_from_html(html: str) -> tuple[str, str | None]:
         tag.decompose()
 
     root = soup.find("main") or soup.find("article") or soup.body or soup
-    lines = [
-        " ".join(line.split()).strip()
-        for line in root.get_text(separator="\n").splitlines()
-    ]
+    lines = [" ".join(line.split()).strip() for line in root.get_text(separator="\n").splitlines()]
     non_empty_lines = [line for line in lines if line]
     text = "\n".join(non_empty_lines)
     text = _MULTI_BLANK_RE.sub("\n\n", text).strip()
