@@ -32,7 +32,7 @@
 
 ![JobPilot Streamlit Demo](docs/assets/demo.gif)
 
-*(Demo GIF placeholder — record a match + tracker walkthrough and save it to `docs/assets/demo.gif`.)*
+*(End-to-end local match and application tracking walkthrough running via OpenJarvis + `qwen3.5:4b`.)*
 
 ---
 
