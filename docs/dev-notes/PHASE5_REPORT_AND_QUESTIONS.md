@@ -48,7 +48,7 @@
 2. **Which configs to include in the full benchmark:**
    - Now that `GEMINI_API_KEY` is configured in `.env`, do you want the full benchmark to compare `4b_local` (`qwen3.5:4b`), `8b_local` (`qwen3:8b`), `cloud` (`gemini-2.5-flash`), and `router`, and will you lower `JARVIS_NUM_CTX=2048` if local `parse` latency is high?
 3. **GitHub repository URL & LinkedIn link:**
-   - What exact GitHub repository URL (e.g. `https://github.com/<MY_USERNAME>/jobpilot`) should be used in clone instructions and CI status badges? (I will leave the LinkedIn URL as a clear placeholder as requested.)
+   - What exact GitHub repository URL (e.g. `https://github.com/aneeshrajdonthi/jobpilot`) should be used in clone instructions and CI status badges? (I will leave the LinkedIn URL as a clear placeholder as requested.)
 4. **Docker status & non-root hardening:**
    - Do you plan to test `docker compose up --build` locally before Phase 6, and would you like me to add a non-root `USER` to [Dockerfile](Dockerfile) as well?
 5. **Demo GIF asset path:**

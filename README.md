@@ -1,6 +1,6 @@
 # JobPilot — Local-First AI Job-Matching & Application Tracking Agent
 
-[![CI](https://github.com/<MY_USERNAME>/jobpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/<MY_USERNAME>/jobpilot/actions/workflows/ci.yml)
+[![CI](https://github.com/aneeshrajdonthi/jobpilot/actions/workflows/ci.yml/badge.svg)](https://github.com/aneeshrajdonthi/jobpilot/actions/workflows/ci.yml)
 ![Python 3.11-3.13](https://img.shields.io/badge/python-3.11%E2%80%933.13-blue)
 ![Local-first](https://img.shields.io/badge/local--first-OpenJarvis%20%2B%20Ollama-green)
 
@@ -78,7 +78,7 @@ flowchart TB
 
 ### 1. Prerequisites & Setup
 ```powershell
-git clone https://github.com/<MY_USERNAME>/jobpilot.git
+git clone https://github.com/aneeshrajdonthi/jobpilot.git
 cd jobpilot
 
 # Checks Python (3.11-3.13), uv, Ollama, nvidia-smi; sets E:\ storage;
@@ -176,5 +176,5 @@ The `api` container defaults to `JOBPILOT_LLM_BACKEND=ollama` with `OLLAMA_HOST=
 
 ## Links
 
-- **Repository:** https://github.com/<MY_USERNAME>/jobpilot
-- **LinkedIn:** https://www.linkedin.com/in/<YOUR_LINKEDIN_HANDLE>
+- **Repository:** https://github.com/aneeshrajdonthi/jobpilot
+- **LinkedIn:** https://www.linkedin.com/in/aneeshrajdonthi

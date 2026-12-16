@@ -7,7 +7,7 @@
 ## 1. What Was Built
 
 - **Portfolio-Ready [README.md](../../README.md):**
-  - CI status badge pointing to `https://github.com/<MY_USERNAME>/jobpilot` plus Python and OpenJarvis/Ollama badges.
+  - CI status badge pointing to `https://github.com/aneeshrajdonthi/jobpilot` plus Python and OpenJarvis/Ollama badges.
   - One-paragraph pitch summarizing JobPilot's offline-first local matching, RAG retrieval, per-chunk attribution guard, routing, and tracking capabilities.
   - Top **Results** section wrapped in `<!-- RESULTS:START -->` and `<!-- RESULTS:END -->` markers with `TBD` placeholders for `4b_local` (`qwen3.5:4b`), `8b_local` (`qwen3:8b`), `cloud` (`gemini-2.5-flash`), and `router`, plus header note `"Benchmark in progress: N=__ human-labeled JDs | Hardware: GTX 1650 Ti 4 GB | Context: JARVIS_NUM_CTX=4096"`.
   - Demo GIF placeholder at `docs/assets/demo.gif` ([docs/assets/.gitkeep](../assets/.gitkeep)).
@@ -54,7 +54,7 @@ uv run pytest -v --cov=src/jobpilot --cov-report=term-missing --cov-fail-under=8
 
 ## 4. Remaining Manual Steps
 
-1. Replace `<MY_USERNAME>` and `<YOUR_LINKEDIN_HANDLE>` in [README.md](../../README.md).
+1. Configured `aneeshrajdonthi` GitHub and LinkedIn links in [README.md](../../README.md).
 2. Label 30–50 real JDs with `uv run python -m eval.add_jd`, run `uv run python -m eval.run_eval`, and refresh the README table with `uv run python -m eval.update_readme`.
 3. Record a Streamlit walkthrough GIF to `docs/assets/demo.gif`.
 4. Commit and push to GitHub to run CI on `ubuntu-latest` and `windows-latest` (and optionally test `docker compose up --build` if Docker Desktop is installed).

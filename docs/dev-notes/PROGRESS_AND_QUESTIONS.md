@@ -110,7 +110,7 @@
 
 ### Phase 6: Portfolio-Ready README
 10. **Links & branding:**
-    - Should the README include your GitHub (`github.com/<MY_USERNAME>`) and LinkedIn links, and do you plan to record a terminal/Streamlit demo GIF to drop into the placeholder?
+    - Should the README include your GitHub (`github.com/aneeshrajdonthi`) and LinkedIn links, and do you plan to record a terminal/Streamlit demo GIF to drop into the placeholder?
 
 ---
 
