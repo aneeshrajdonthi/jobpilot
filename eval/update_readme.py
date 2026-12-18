@@ -43,7 +43,8 @@ def format_results_section(
             "",
         ]
     lines += [
-        f"> **Hardware & Context:** `N={num_items}` human-labeled JDs | `{hardware}` "
+        f"> **Hardware & Context:** `N={num_items}` real public JDs "
+        f"(AI-assisted reference labels) | `{hardware}` "
         f"| `JARVIS_NUM_CTX={num_ctx}` | `top_k={top_k}`",
         "",
     ]

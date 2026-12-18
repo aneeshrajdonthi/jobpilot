@@ -11,14 +11,23 @@
 ## Results
 
 <!-- RESULTS:START -->
-> **Benchmark in progress:** `N=__` human-labeled JDs | Hardware: `GTX 1650 Ti 4 GB` | Context: `JARVIS_NUM_CTX=4096`
+> **Hardware & Context:** `N=30` real public JDs (AI-assisted reference labels) | `GTX 1650 Ti 4 GB` | `JARVIS_NUM_CTX=4096` | `top_k=7`
+
+- **Dataset Coverage:** Total JDs: 30 | Primary targets (SDE-1/ML/AI): 21/30 (70%) | Breakdown: sde_1=7, ml_engineer=7, ai_engineer=7, backend_engineer=3, data_engineer=3, data_scientist=3
+- **Last Run:** `2026-12-18T18:16:03.752872+00:00`
 
 | Config | Model | Status | Skill P / R / F1 | Fit MAE | Spearman rho | Retrieval Hit | Grounded | Invalid JSON | Mean Latency | Tok/s | Cloud Share | Est. Cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `4b_local` | `qwen3.5:4b` | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | 0.0% | $0.0000 |
-| `8b_local` | `qwen3:8b` | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | 0.0% | $0.0000 |
-| `cloud` | `gemini-2.5-flash` | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | 100.0% | TBD |
-| `router` | `qwen3.5:4b` + cloud | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+| `4b_local` | `qwen3.5:4b` | completed | 0.29 / 0.67 / 0.39 | 18.90 | 0.52 | 72.4% | 90.0% | 0.0% | 128.77s | 2.4 | 0.0% | $0.0000 |
+| `8b_local` | — | skipped | — | — | — | — | — | — | — | — | — | — |
+| `cloud` | `gemini-2.5-flash` | completed | 0.40 / 0.76 / 0.51 | 16.36 | 0.63 | 73.3% | 100.0% | 0.0% | 3.26s | 79.7 | 100.0% | $0.0390 |
+| `router` | `qwen3.5:4b` | completed | 0.33 / 0.70 / 0.44 | 20.37 | 0.54 | 73.3% | 93.3% | 0.0% | 24.12s | 11.2 | 67.0% | $0.0279 |
+
+![Quality & Grounding Metrics](eval/charts/quality_metrics.png)
+
+![Latency, Throughput & Cloud Share](eval/charts/latency_throughput.png)
+
+- `8b_local` skipped: Partial CPU/RAM offload on 4 GB VRAM at JARVIS_NUM_CTX=4096 exceeded 300s per-call timeout across JDs 1-5
 <!-- RESULTS:END -->
 
 > After labeling 30–50 real job postings with `eval/add_jd.py` and running `eval/run_eval.py`, refresh the table above automatically:
@@ -154,7 +163,7 @@ The `api` container defaults to `JOBPILOT_LLM_BACKEND=ollama` with `OLLAMA_HOST=
 - **Local-First via OpenJarvis + Ollama:** Privacy-sensitive résumé and application data stays offline by default. Setting `OLLAMA_MODELS=E:\ollama\models`, `OPENJARVIS_HOME=E:\openjarvis`, and `JARVIS_NUM_CTX=4096` preserves limited `C:` space while keeping `qwen3.5:4b` responsive on 4 GB VRAM.
 - **Rule-Based Routing (`LLMRouter`):** Instead of sending every request to paid cloud APIs or training a separate router upfront, interpretable thresholds (`input_chars`, `skill_count`, `ambiguous_fit`, plus automatic escalation on `StructuredOutputError` / `HallucinationGuardError`) keep routine matches free/local while catching edge cases.
 - **Per-Chunk Grounding & `skills_summary.md` Isolation:** Early testing showed keyword-dense skill inventories outranking narrative project chunks and small 4B models blending tools across unrelated projects. Isolating `skills_summary.md` to deterministic overlap scoring and requiring per-bullet `source_chunk_id` attribution with cross-chunk bleed detection catches cross-project hallucinations before they reach the output (failures are retried, escalated, or rejected); the eval's groundedness rate measures how often generation passes the guard.
-- **Human-Labeled Evaluation:** Using an LLM to label `expected_fit` or `expected_skills` creates circular self-grading. `eval/add_jd.py` enforces human ground truth so MAE, Spearman $\rho$, and skill F1 reflect genuine alignment.
+- **Reference & Human-Labeling Harness:** To avoid circular self-grading, `eval/add_jd.py` supports manual human-labeled JSONL ground truth; the current `N=30` benchmark evaluates real public Greenhouse job postings against curated AI-assisted reference labels (and `eval/add_jd.py` can swap in pure human annotations at any time).
 - **Serialized GPU Task Queue:** Because FastAPI `BackgroundTasks` uses a thread pool, concurrent requests would load `4B` and `8B` models simultaneously and thrash 4 GB VRAM. Serializing execution behind `_MATCH_LOCK`, rolling back failed DB transactions, and failing interrupted tasks on startup keeps local inference predictable without requiring Redis/Celery.
 
 ---

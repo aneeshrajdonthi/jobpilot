@@ -6,10 +6,11 @@ import argparse
 import json
 import logging
 import sys
-from collections.abc import Mapping, Sequence
+import time
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, TypeVar
+from typing import Any, Literal, TypeVar
 
 import httpx
 import numpy as np
@@ -66,10 +67,18 @@ _SKILL_CANONICAL_MAP: dict[str, str] = {
 class InstrumentedLLMClient(LLMClient):
     """Transparent wrapper tracking JSON error rates, latency, tokens, and cost."""
 
-    def __init__(self, inner: LLMClient) -> None:
+    def __init__(
+        self,
+        inner: LLMClient,
+        *,
+        call_delay_sec: float = 0.0,
+        retry_rate_limit: bool = False,
+    ) -> None:
         super().__init__(model=inner.model)
         self.inner = inner
         self.provider_name = inner.provider_name
+        self.call_delay_sec = call_delay_sec
+        self.retry_rate_limit = retry_rate_limit
         self.total_calls = 0
         self.structured_calls = 0
         self.structured_failures = 0
@@ -77,6 +86,27 @@ class InstrumentedLLMClient(LLMClient):
         self.prompt_tokens = 0
         self.completion_tokens = 0
         self.cost_usd = 0.0
+
+    def _run_with_backoff(self, fn: Callable[[], Any]) -> Any:
+        if self.call_delay_sec > 0 and self.total_calls > 0:
+            time.sleep(self.call_delay_sec)
+        backoffs = (15.0, 30.0, 60.0)
+        for attempt in range(len(backoffs) + 1):
+            try:
+                return fn()
+            except httpx.HTTPStatusError as exc:
+                status = exc.response.status_code if exc.response is not None else 0
+                if self.retry_rate_limit and status in {429, 503} and attempt < len(backoffs):
+                    wait = backoffs[attempt]
+                    logger.warning(
+                        "Rate-limited/unavailable (%s) on %s; retrying in %.0fs...",
+                        status,
+                        self.model,
+                        wait,
+                    )
+                    time.sleep(wait)
+                    continue
+                raise
 
     def _record_response(self, resp: LLMResponse) -> None:
         self.total_calls += 1
@@ -99,12 +129,14 @@ class InstrumentedLLMClient(LLMClient):
         max_tokens: int = 1024,
         json_mode: bool = False,
     ) -> LLMResponse:
-        resp = self.inner.generate(
-            prompt,
-            system_prompt=system_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            json_mode=json_mode,
+        resp: LLMResponse = self._run_with_backoff(
+            lambda: self.inner.generate(
+                prompt,
+                system_prompt=system_prompt,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                json_mode=json_mode,
+            )
         )
         self._record_response(resp)
         return resp
@@ -120,12 +152,14 @@ class InstrumentedLLMClient(LLMClient):
     ) -> tuple[T, LLMResponse]:
         self.structured_calls += 1
         try:
-            parsed, resp = self.inner.generate_structured(
-                prompt,
-                response_model,
-                system_prompt=system_prompt,
-                temperature=temperature,
-                max_tokens=max_tokens,
+            parsed, resp = self._run_with_backoff(
+                lambda: self.inner.generate_structured(
+                    prompt,
+                    response_model,
+                    system_prompt=system_prompt,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
             )
         except StructuredOutputError:
             self.structured_failures += 1
@@ -276,11 +310,17 @@ def build_eval_client(
             timeout_sec=settings.llm_timeout_sec,
             num_ctx=settings.jarvis_num_ctx,
         )
-        cloud = create_optional_cloud_client(settings)
+        cloud_llm: LLMClient | None = create_optional_cloud_client(settings)
+        if cloud_llm is not None and getattr(cloud_llm, "_transport", None) is None:
+            cloud_llm = InstrumentedLLMClient(
+                cloud_llm,
+                call_delay_sec=2.0,
+                retry_rate_limit=True,
+            )
         return (
             LLMRouter(
                 local_client=local,
-                cloud_client=cloud,
+                cloud_client=cloud_llm,
                 config=RouterConfig.from_settings(settings),
             ),
             "",
@@ -308,7 +348,12 @@ def evaluate_config(
             skip_reason=skip_reason,
         )
 
-    instrumented = InstrumentedLLMClient(client)
+    is_live_cloud = client.provider_name == "cloud" and getattr(client, "_transport", None) is None
+    instrumented = InstrumentedLLMClient(
+        client,
+        call_delay_sec=4.0 if is_live_cloud else 0.0,
+        retry_rate_limit=is_live_cloud,
+    )
     precisions: list[float] = []
     recalls: list[float] = []
     f1s: list[float] = []

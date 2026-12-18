@@ -17,10 +17,10 @@ from tests.conftest import FakeEmbeddingClient, FakeLLMClient
 def test_default_eval_dataset_is_valid_and_weighted() -> None:
     """data/eval/jds.jsonl validates cleanly and >=70% target SDE-1/ML/AI."""
     items = dataset.load_eval_dataset(Path("data/eval/jds.jsonl"))
-    assert len(items) == 5
+    assert len(items) >= 30
     primary = sum(1 for it in items if it.target_role in {"sde_1", "ml_engineer", "ai_engineer"})
     assert primary / len(items) >= 0.70
-    assert "Total JDs: 5" in dataset.summarize_dataset(items)
+    assert f"Total JDs: {len(items)}" in dataset.summarize_dataset(items)
 
 
 def test_eval_dataset_rejects_duplicate_ids_and_invalid_fit(tmp_path: Path) -> None:
